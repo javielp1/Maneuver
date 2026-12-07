@@ -1,1 +1,15 @@
-{"expo":{"name":"MANEUVER","slug":"maneuver-sprint1","scheme":"maneuver","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","plugins":["expo-router"],"experiments":{"typedRoutes":false}}}
+{
+  "expo": {
+    "name": "MANEUVER",
+    "slug": "maneuver",
+    "scheme": "maneuver",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

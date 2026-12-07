@@ -1,13 +1,33 @@
-import {Stack} from 'expo-router';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
-import {GuestProvider} from '@/context/GuestContext';
-import {palette} from '@/components/ui';
-export default function RootLayout(){
- return <SafeAreaProvider><GuestProvider><Stack screenOptions={{headerStyle:{backgroundColor:palette.background},headerTintColor:palette.ink}}>
-  <Stack.Screen name="(tabs)" options={{headerShown:false}}/>
-  <Stack.Screen name="trainer/[id]" options={{title:'Trainer Profile'}}/>
-  <Stack.Screen name="event/[id]" options={{title:'Event Details'}}/>
-  <Stack.Screen name="group/[id]" options={{title:'Private Group'}}/>
-  <Stack.Screen name="signup" options={{title:'Create Account'}}/>
- </Stack></GuestProvider></SafeAreaProvider>
+import { Stack } from 'expo-router';
+import { AppStatusBar } from '@/components/AppStatusBar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppProvider } from '@/context/AppContext';
+import { colors } from '@/styles/theme';
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AppProvider>
+        <AppStatusBar />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.textPrimary,
+            headerBackButtonDisplayMode: 'minimal',
+            headerTitleStyle: {
+              color: colors.textPrimary,
+              fontSize: 16,
+              fontWeight: '600',
+            },
+            headerShadowVisible: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="client/[id]" options={{ title: 'Client details' }} />
+          <Stack.Screen name="trainer/[id]" options={{ title: 'Trainer details' }} />
+        </Stack>
+      </AppProvider>
+    </SafeAreaProvider>
+  );
 }
