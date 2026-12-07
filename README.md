@@ -1,46 +1,40 @@
 # MANEUVER
 
-MANEUVER is a fitness community app I'm developing for my COMP 306 Mobile App Development course at Ithaca College.
+MANEUVER is my COMP 306 Mobile App Development project at Ithaca College. It helps training clients book sessions and lets trainers review their clients, schedule, and workouts. The first sprint explored a fitness community app. The current version focuses on personal training.
 
-The idea behind MANEUVER is to give trainers and clients one place to connect. Members can explore community posts, find trainers, view upcoming events, and access training services.
+## Client and trainer demos
 
-## Sprint 1
+- **Client (Jordan Lee).** Home shows the next booked session, today's schedule, goal progress, and current coaches. My Trainers opens trainer details. Booking has filters and lets Jordan book or cancel eligible sessions. Profile shows fitness goals, attendance, coaching history, and personal details.
+- **Trainer (Chris Morgan).** Home shows today's schedule. My Clients supports search and opens client details. Sessions shows upcoming sessions, history, and confirmed clients. Workouts is a searchable library for Chris's workouts.
 
-For the first sprint, I'm focusing on the app's interface and navigation. The goal is to get the main screens working before adding the actual features.
+| Client booking | Trainer client list |
+| --- | --- |
+| <img src="docs/screenshots/client-booking.jpg" width="245" alt="Client Booking tab with date and trainer filters and available session cards"> | <img src="docs/screenshots/trainer-clients.jpg" width="245" alt="Trainer My Clients tab with search and coaching filters"> |
 
-The current prototype includes:
-- A community feed with sample trainer posts
-- Trainer profiles and training services
-- A booking screen
-- Upcoming events
-- Private group previews
-- Guest browsing with sign-up prompts
+The screenshots are from the mobile development poster. Dates and availability depend on the demo's saved data.
 
-The app currently uses sample data. Booking, payments, and account registration are not functional yet.
+## Run on iOS or Android
 
-## Built With
+Use Node.js 22.13+ on the 22.x line, 24.3+ on the 24.x line, or 26+.
 
-- React Native
-- Expo
-- TypeScript
-- Expo Router
-
-## Running the Project
-
-Install the dependencies:
-
-```bash
-npm install
+```sh
+npm ci
+npm start
 ```
 
-Start Expo:
+Scan the Expo QR code with an Expo Go version compatible with the project's Expo SDK, or open a configured iOS simulator or Android emulator. The demo is designed for iOS and Android.
 
-```bash
-npx expo start
+```sh
+npm run typecheck
+npm test
 ```
 
-Open the project using Expo Go on your phone.
+The test suite includes seven checks for the current demo and five tests kept from the original prototype.
 
-## Future Development
+## Demo data
 
-As I continue developing MANEUVER, I plan to add user accounts, client booking and payments, and more community features.
+The app uses React Native, TypeScript, Expo Router, and AsyncStorage. Both roles use the same local bookings and sessions. On first launch the app creates its sample schedule. AsyncStorage keeps session dates, booking changes, attendance, and fitness goals on the device.
+
+The sample data follows the COMP 275 database design. Bookings link clients and sessions, attendance links to bookings, and sessions may have a workout. A coaching period uses the client ID, trainer ID, and start date together. The SQL design has a separate trainer specialization table. The mobile demo keeps those values in each trainer's list.
+
+The app requests a trainer directory separately. The visible demo uses fictional local records and does not write changes to PostgreSQL. The role switch is for demonstration. There is no sign-in or payment flow.
