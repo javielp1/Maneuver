@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { DetailSection } from '@/components/DetailSection';
 import { FilterOptions } from '@/components/FilterOptions';
@@ -20,6 +20,7 @@ export function ClientBooking() {
   const [view, setView] = useState('available');
   const [dateFilter, setDateFilter] = useState('');
   const [trainerFilter, setTrainerFilter] = useState('');
+  const [bookingToCancel, setBookingToCancel] = useState<string | null>(null);
   const now = new Date();
   const myBookings = bookings.filter(
     (booking) => booking.clientId === DEMO_CLIENT_ID && booking.status === 'confirmed',
@@ -60,6 +61,7 @@ export function ClientBooking() {
         setView(value);
         setDateFilter('');
         setTrainerFilter('');
+        setBookingToCancel(null);
       }} />
       <View style={sharedStyles.detailsPanel}>
         <DetailSection icon="options-outline" title="Filters"
@@ -78,6 +80,7 @@ export function ClientBooking() {
       </View>
       <FlatList
         data={visibleSessions}
+        extraData={bookingToCancel}
         keyExtractor={(session) => session.sessionId}
         ListEmptyComponent={<Text style={sharedStyles.bodyText}>
           {dateFilter || trainerFilter ? 'No sessions match these filters.'
@@ -88,7 +91,7 @@ export function ClientBooking() {
           const workout = sampleWorkouts.find((workout) => workout.workoutId === item.workoutId);
           const booking = myBookings.find((booking) => booking.sessionId === item.sessionId);
           const spots = getAvailableSpots(item, bookings);
-          const canCancel = Date.parse(item.startTime) > now.getTime() && item.status !== 'completed';
+          const canCancel = Date.parse(item.startTime) > now.getTime() && item.status !== 'completed' && item.status !== 'cancelled';
           const workoutName = workout?.name ?? 'Training session';
           const date = new Date(item.startTime).toLocaleDateString(undefined, {
             weekday: 'short',
@@ -120,21 +123,34 @@ export function ClientBooking() {
                       : item.status === 'completed' ? 'Completed'
                       : Date.parse(item.endTime) < now.getTime() ? 'Past booking' : 'Booked'}
                   </Text>
-                  {canCancel && <PrimaryButton
-                    label="Cancel booking"
-                    variant="destructive"
-                    compact
-                    onPress={() =>
-                      Alert.alert('Cancel booking?', workoutName, [
-                        { text: 'Keep booking', style: 'cancel' },
-                        {
-                          text: 'Cancel booking',
-                          style: 'destructive',
-                          onPress: () => cancelBooking(booking.bookingId),
-                        },
-                      ])
-                    }
-                  />}
+                  {canCancel && (bookingToCancel === booking.bookingId ? (
+                    <View style={styles.confirmation}>
+                      <Text accessibilityLiveRegion="polite" style={sharedStyles.emphasisText}>
+                        Cancel booking?
+                      </Text>
+                      <PrimaryButton
+                        label="Keep booking"
+                        compact
+                        onPress={() => setBookingToCancel(null)}
+                      />
+                      <PrimaryButton
+                        label="Confirm cancellation"
+                        variant="destructive"
+                        compact
+                        onPress={() => {
+                          cancelBooking(booking.bookingId);
+                          setBookingToCancel(null);
+                        }}
+                      />
+                    </View>
+                  ) : (
+                    <PrimaryButton
+                      label="Cancel booking"
+                      variant="destructive"
+                      compact
+                      onPress={() => setBookingToCancel(booking.bookingId)}
+                    />
+                  ))}
                 </>
               ) : (
                 <>
@@ -160,6 +176,7 @@ function formatDateFilter(date: string): string {
 
 const styles = StyleSheet.create({
   filters: { gap: spacing.sm },
+  confirmation: { gap: spacing.sm },
   card: { padding: spacing.lg, gap: spacing.sm },
   heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: {
